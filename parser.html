@@ -8,54 +8,280 @@
   <meta name="keywords" content="instagram, takip isteği iptal, pending follow requests, bekleyen takip istekleri, instagram unfollow, takipten çık">
   <meta name="author" content="Instagram Takip İsteği İptal">
   <meta name="robots" content="index, follow">
-  <!-- Open Graph -->
   <meta property="og:type" content="website">
   <meta property="og:title" content="Instagram Takip İsteği İptal - Parser">
-  <meta property="og:description" content="pending_follow_requests.html parse → Bekleyen takip isteklerini toplu iptal et. Şifre ve kullanıcı adı gerektirmez.">
+  <meta property="og:description" content="pending_follow_requests.html parse → Bekleyen takip isteklerini toplu iptal et. Şifre gerektirmez.">
   <meta property="og:locale" content="tr_TR">
-  <!-- Twitter Card -->
   <meta name="twitter:card" content="summary">
   <meta name="twitter:title" content="Instagram Takip İsteği İptal - Parser">
   <meta name="twitter:description" content="Şifre gerektirmez. pending_follow_requests.html parse → Console'a yapıştır → Toplu iptal.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
-    * { box-sizing: border-box; }
-    body { font-family: system-ui; max-width: 600px; margin: 40px auto; padding: 20px; }
-    h1 { font-size: 1.2rem; }
-    .privacy { background: #e7f3ff; border: 1px solid #b3d9ff; padding: 12px; border-radius: 8px; margin: 16px 0; font-size: 13px; }
-    .privacy strong { color: #0066cc; }
-    textarea { width: 100%; height: 120px; padding: 10px; font-size: 12px; margin: 10px 0; }
-    button { padding: 12px 24px; background: #0095f6; color: white; border: none; border-radius: 8px; cursor: pointer; font-size: 14px; }
-    button:hover { background: #0084e0; }
-    .info { background: #f0f0f0; padding: 12px; border-radius: 8px; margin: 16px 0; font-size: 13px; }
-    .success { background: #d4edda; padding: 12px; border-radius: 8px; margin-top: 12px; display: none; }
-    .error { background: #f8d7da; padding: 12px; border-radius: 8px; margin-top: 12px; display: none; }
-    #count { font-weight: bold; }
+    :root {
+      --bg: #0f0f0f;
+      --surface: #1a1a1a;
+      --surface-hover: #252525;
+      --border: #2a2a2a;
+      --text: #f5f5f5;
+      --text-muted: #a3a3a3;
+      --accent: #e1306c;
+      --accent-hover: #f56040;
+      --accent-glow: rgba(225, 48, 108, 0.3);
+      --success: #22c55e;
+      --success-bg: rgba(34, 197, 94, 0.15);
+      --error: #ef4444;
+      --error-bg: rgba(239, 68, 68, 0.15);
+      --privacy-bg: rgba(99, 102, 241, 0.12);
+      --privacy-border: rgba(99, 102, 241, 0.3);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+
+    .container {
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 2rem 1.5rem;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+    .logo {
+      font-size: 2rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, var(--accent), var(--accent-hover));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 0.5rem;
+    }
+    .subtitle {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      font-weight: 400;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.5rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .privacy {
+      background: var(--privacy-bg);
+      border: 1px solid var(--privacy-border);
+      border-radius: 12px;
+      padding: 1rem 1.25rem;
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: flex-start;
+      gap: 0.75rem;
+    }
+    .privacy-icon {
+      font-size: 1.25rem;
+      flex-shrink: 0;
+    }
+    .privacy strong { color: #a5b4fc; font-weight: 600; }
+    .privacy span { color: var(--text-muted); font-size: 0.9rem; }
+
+    label {
+      display: block;
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      margin-bottom: 0.5rem;
+    }
+
+    .file-zone {
+      border: 2px dashed var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s;
+      margin-bottom: 1rem;
+    }
+    .file-zone:hover, .file-zone.dragover {
+      border-color: var(--accent);
+      background: rgba(225, 48, 108, 0.05);
+    }
+    .file-zone input { display: none; }
+    .file-zone-text { color: var(--text-muted); font-size: 0.9rem; }
+    .file-zone-text span { color: var(--accent); font-weight: 500; }
+
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin: 1rem 0;
+      color: var(--text-muted);
+      font-size: 0.8rem;
+    }
+    .divider::before, .divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    textarea {
+      width: 100%;
+      height: 140px;
+      padding: 1rem;
+      font-family: 'DM Sans', monospace;
+      font-size: 0.85rem;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      resize: vertical;
+      transition: border-color 0.2s;
+    }
+    textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+    textarea::placeholder { color: var(--text-muted); opacity: 0.7; }
+
+    input[type="text"] {
+      width: 100%;
+      padding: 0.75rem 1rem;
+      font-size: 0.95rem;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      margin-top: 0.5rem;
+      transition: border-color 0.2s;
+    }
+    input[type="text"]:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+    input::placeholder { color: var(--text-muted); }
+
+    .btn {
+      width: 100%;
+      padding: 1rem 1.5rem;
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 600;
+      color: white;
+      background: linear-gradient(135deg, var(--accent), var(--accent-hover));
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+    .btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 24px var(--accent-glow);
+    }
+    .btn:active { transform: translateY(0); }
+
+    .stats {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1rem 1.25rem;
+      background: var(--bg);
+      border-radius: 10px;
+      font-size: 0.95rem;
+    }
+    .stats-label { color: var(--text-muted); }
+    .stats-value { font-weight: 600; color: var(--accent); }
+
+    .message {
+      padding: 1rem 1.25rem;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      display: none;
+      margin-top: 1rem;
+    }
+    .message.success {
+      background: var(--success-bg);
+      border: 1px solid rgba(34, 197, 94, 0.3);
+      color: var(--success);
+    }
+    .message.error {
+      background: var(--error-bg);
+      border: 1px solid rgba(239, 68, 68, 0.3);
+      color: var(--error);
+    }
+
+    code {
+      font-family: 'DM Sans', monospace;
+      font-size: 0.85em;
+      padding: 0.2em 0.5em;
+      background: var(--surface-hover);
+      border-radius: 6px;
+      color: var(--accent);
+    }
   </style>
 </head>
 <body>
-  <h1>📋 pending_follow_requests.html Parse</h1>
-  <div class="privacy">
-    <strong>🔒 Instagram şifreniz ve kullanıcı adı gerektirmez.</strong> Script, zaten giriş yaptığınız tarayıcı oturumunu kullanır. Verileriniz hiçbir sunucuya gönderilmez.
+  <div class="container">
+    <header>
+      <h1 class="logo">Instagram Takip İsteği İptal</h1>
+      <p class="subtitle">pending_follow_requests.html parser</p>
+    </header>
+
+    <div class="privacy">
+      <span class="privacy-icon">🔒</span>
+      <div>
+        <strong>Şifre ve kullanıcı adı gerektirmez.</strong>
+        <span>Script, zaten giriş yaptığınız tarayıcı oturumunu kullanır. Verileriniz hiçbir sunucuya gönderilmez.</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <label>Dosya veya içerik</label>
+      <div class="file-zone" id="fileZone" onclick="document.getElementById('fileInput').click()">
+        <input type="file" id="fileInput" accept=".html">
+        <p class="file-zone-text"><span>Dosya seç</span> veya sürükle-bırak</p>
+        <p class="file-zone-text" style="margin-top:0.25rem;font-size:0.8rem;">pending_follow_requests.html</p>
+      </div>
+      <div class="divider">veya</div>
+      <textarea id="input" placeholder="HTML içeriğini buraya yapıştır... (Ctrl+V)"></textarea>
+    </div>
+
+    <div class="card">
+      <label for="startAfter">Bu kullanıcıdan sonra başla (opsiyonel)</label>
+      <input type="text" id="startAfter" placeholder="kullanici_adi">
+    </div>
+
+    <button class="btn" onclick="parse()">Parse Et & Scripti Kopyala</button>
+
+    <div class="stats">
+      <span class="stats-label">Bulunan kullanıcı</span>
+      <span class="stats-value" id="count">0</span>
+    </div>
+
+    <div id="success" class="message success">
+      ✓ Script kopyalandı! instagram.com → F12 → Console → Yapıştır → Enter. Durdurmak için: <code>stopInstagramUnfollow()</code>
+    </div>
+    <div id="error" class="error message"></div>
   </div>
-  <p>Instagram ZIP'inden çıkardığın <code>pending_follow_requests.html</code> dosyasını seç veya içeriği yapıştır:</p>
-  <div style="margin:12px 0;">
-    <input type="file" id="fileInput" accept=".html" style="margin-bottom:8px;">
-    <span style="font-size:12px;color:#666;">veya</span>
-  </div>
-  <textarea id="input" placeholder="Buraya HTML içeriğini yapıştır... (Ctrl+V)"></textarea>
-  <p style="margin:12px 0;">
-    <label>Bu kullanıcıdan sonra başla (opsiyonel):</label>
-    <input type="text" id="startAfter" placeholder="kullanici_adi" style="width:100%;padding:8px;margin-top:4px;">
-  </p>
-  <button onclick="parse()">Parse Et & Scripti Kopyala</button>
-  <div class="info">
-    Bulunan kullanıcı: <span id="count">0</span>
-  </div>
-  <div id="success" class="success">✓ Script kopyalandı! instagram.com → F12 → Console → Yapıştır → Enter. Durdurmak için Console'da: stopInstagramUnfollow()</div>
-  <div id="error" class="error"></div>
 
   <script>
-    document.getElementById('fileInput').addEventListener('change', function(e) {
+    const fileZone = document.getElementById('fileZone');
+    const fileInput = document.getElementById('fileInput');
+
+    fileInput.addEventListener('change', function(e) {
       const file = e.target.files?.[0];
       if (!file) return;
       const reader = new FileReader();
@@ -67,6 +293,22 @@
       reader.readAsText(file, 'UTF-8');
     });
 
+    fileZone.addEventListener('dragover', (e) => { e.preventDefault(); fileZone.classList.add('dragover'); });
+    fileZone.addEventListener('dragleave', () => fileZone.classList.remove('dragover'));
+    fileZone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      fileZone.classList.remove('dragover');
+      const file = e.dataTransfer?.files?.[0];
+      if (file && file.name.endsWith('.html')) {
+        const reader = new FileReader();
+        reader.onload = function() {
+          document.getElementById('input').value = reader.result;
+          parse();
+        };
+        reader.readAsText(file, 'UTF-8');
+      }
+    });
+
     function parse() {
       document.getElementById('success').style.display = 'none';
       document.getElementById('error').style.display = 'none';
@@ -74,6 +316,7 @@
       if (!html) {
         document.getElementById('error').textContent = 'Önce HTML içeriğini yapıştır veya dosya seç.';
         document.getElementById('error').style.display = 'block';
+        document.getElementById('error').className = 'error message';
         return;
       }
       const regex = /instagram\.com\/([a-zA-Z0-9_.]+)/g;
@@ -82,6 +325,7 @@
       if (usernames.length === 0) {
         document.getElementById('error').textContent = 'Kullanıcı bulunamadı. Doğru dosyayı yapıştırdığından emin ol.';
         document.getElementById('error').style.display = 'block';
+        document.getElementById('error').className = 'error message';
         return;
       }
       const startAfter = document.getElementById('startAfter').value.trim() || null;
