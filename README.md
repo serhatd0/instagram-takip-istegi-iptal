@@ -1,6 +1,6 @@
 # Instagram Takip İsteği İptal – Parser
 
-Instagram'dan indirdiğiniz `pending_follow_requests.html` dosyasını parse ederek **bekleyen takip isteklerini toplu iptal** etmenizi sağlayan tek sayfalık araç. Uzantı yok, sadece `parser.html`.
+Instagram'dan indirdiğiniz `pending_follow_requests.html` dosyasını parse ederek **bekleyen takip isteklerini toplu iptal** etmenizi sağlayan tek sayfalık araç. Uzantı yok, sadece `index.html`.
 
 ## 🔒 Şifre ve Kullanıcı Adı Gerektirmez
 
@@ -56,7 +56,7 @@ Parse edilen kullanıcı adlarıyla **self-contained** bir JavaScript scripti ü
 ## Akış Özeti
 
 ```
-pending_follow_requests.html  →  parser.html  →  Script (panoya)
+pending_follow_requests.html  →  index.html  →  Script (panoya)
         ↓                            ↓
   Instagram ZIP              Regex + filtre
   indirme çıktısı             Kullanıcı adları
@@ -69,7 +69,7 @@ pending_follow_requests.html  →  parser.html  →  Script (panoya)
 
 ## Kullanım
 
-1. **parser.html** dosyasını tarayıcıda açın
+1. **index.html** dosyasını tarayıcıda açın (veya GitHub Pages: `https://serhatd0.github.io/instagram-takip-istegi-iptal/`)
 2. `pending_follow_requests.html` dosyasını seçin veya içeriğini yapıştırın
 3. (Opsiyonel) **Bu kullanıcıdan sonra başla** alanına bir kullanıcı adı yazın
 4. **Parse Et & Scripti Kopyala** butonuna tıklayın
