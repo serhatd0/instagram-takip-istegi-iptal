@@ -1,0 +1,4 @@
+# Gereksiz dosyalar
+.DS_Store
+Thumbs.db
+*.log

@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Instagram Takip İsteği İptal | pending_follow_requests Parser</title>
+  <meta name="description" content="Instagram'dan indirdiğiniz pending_follow_requests.html dosyasını parse ederek bekleyen takip isteklerini toplu iptal edin. Şifre ve kullanıcı adı gerektirmez. Uzantı yok.">
+  <meta name="keywords" content="instagram, takip isteği iptal, pending follow requests, bekleyen takip istekleri, instagram unfollow, takipten çık">
+  <meta name="author" content="Instagram Takip İsteği İptal">
+  <meta name="robots" content="index, follow">
+  <!-- Open Graph -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Instagram Takip İsteği İptal - Parser">
+  <meta property="og:description" content="pending_follow_requests.html parse → Bekleyen takip isteklerini toplu iptal et. Şifre ve kullanıcı adı gerektirmez.">
+  <meta property="og:locale" content="tr_TR">
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Instagram Takip İsteği İptal - Parser">
+  <meta name="twitter:description" content="Şifre gerektirmez. pending_follow_requests.html parse → Console'a yapıştır → Toplu iptal.">
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: system-ui; max-width: 600px; margin: 40px auto; padding: 20px; }
+    h1 { font-size: 1.2rem; }
+    .privacy { background: #e7f3ff; border: 1px solid #b3d9ff; padding: 12px; border-radius: 8px; margin: 16px 0; font-size: 13px; }
+    .privacy strong { color: #0066cc; }
+    textarea { width: 100%; height: 120px; padding: 10px; font-size: 12px; margin: 10px 0; }
+    button { padding: 12px 24px; background: #0095f6; color: white; border: none; border-radius: 8px; cursor: pointer; font-size: 14px; }
+    button:hover { background: #0084e0; }
+    .info { background: #f0f0f0; padding: 12px; border-radius: 8px; margin: 16px 0; font-size: 13px; }
+    .success { background: #d4edda; padding: 12px; border-radius: 8px; margin-top: 12px; display: none; }
+    .error { background: #f8d7da; padding: 12px; border-radius: 8px; margin-top: 12px; display: none; }
+    #count { font-weight: bold; }
+  </style>
+</head>
+<body>
+  <h1>📋 pending_follow_requests.html Parse</h1>
+  <div class="privacy">
+    <strong>🔒 Instagram şifreniz ve kullanıcı adı gerektirmez.</strong> Script, zaten giriş yaptığınız tarayıcı oturumunu kullanır. Verileriniz hiçbir sunucuya gönderilmez.
+  </div>
+  <p>Instagram ZIP'inden çıkardığın <code>pending_follow_requests.html</code> dosyasını seç veya içeriği yapıştır:</p>
+  <div style="margin:12px 0;">
+    <input type="file" id="fileInput" accept=".html" style="margin-bottom:8px;">
+    <span style="font-size:12px;color:#666;">veya</span>
+  </div>
+  <textarea id="input" placeholder="Buraya HTML içeriğini yapıştır... (Ctrl+V)"></textarea>
+  <p style="margin:12px 0;">
+    <label>Bu kullanıcıdan sonra başla (opsiyonel):</label>
+    <input type="text" id="startAfter" placeholder="kullanici_adi" style="width:100%;padding:8px;margin-top:4px;">
+  </p>
+  <button onclick="parse()">Parse Et & Scripti Kopyala</button>
+  <div class="info">
+    Bulunan kullanıcı: <span id="count">0</span>
+  </div>
+  <div id="success" class="success">✓ Script kopyalandı! instagram.com → F12 → Console → Yapıştır → Enter. Durdurmak için Console'da: stopInstagramUnfollow()</div>
+  <div id="error" class="error"></div>
+
+  <script>
+    document.getElementById('fileInput').addEventListener('change', function(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function() {
+        document.getElementById('input').value = reader.result;
+        parse();
+        e.target.value = '';
+      };
+      reader.readAsText(file, 'UTF-8');
+    });
+
+    function parse() {
+      document.getElementById('success').style.display = 'none';
+      document.getElementById('error').style.display = 'none';
+      const html = document.getElementById('input').value.trim();
+      if (!html) {
+        document.getElementById('error').textContent = 'Önce HTML içeriğini yapıştır veya dosya seç.';
+        document.getElementById('error').style.display = 'block';
+        return;
+      }
+      const regex = /instagram\.com\/([a-zA-Z0-9_.]+)/g;
+      const usernames = [...new Set([...html.matchAll(regex)].map(m => m[1]).filter(u => !['accounts','explore','direct','reel','p','stories'].includes(u)))];
+      document.getElementById('count').textContent = usernames.length;
+      if (usernames.length === 0) {
+        document.getElementById('error').textContent = 'Kullanıcı bulunamadı. Doğru dosyayı yapıştırdığından emin ol.';
+        document.getElementById('error').style.display = 'block';
+        return;
+      }
+      const startAfter = document.getElementById('startAfter').value.trim() || null;
+      copyScript(usernames, startAfter);
+    }
+
+    function copyScript(usernames, startAfter) {
+      const startAfterVal = startAfter ? JSON.stringify(startAfter) : 'null';
+      const script = `(function(){if('www.instagram.com'!==location.hostname){console.error('Bu script sadece instagram.com üzerinde çalışır.');return;}window.stopInstagramUnfollow=function(){window._stopUnfollow=true;console.log('Durduruluyor...');};function getCookie(n){const p=('; '+document.cookie).split('; '+n+'=');return p.length!==2?null:p.pop().split(';').shift();}function sleep(m){return new Promise(r=>setTimeout(r,m));}function unfollowUserUrlGenerator(id){return 'https://www.instagram.com/web/friendships/'+id+'/unfollow/';}async function getUserId(u){try{const r=await fetch('https://www.instagram.com/api/v1/users/web_profile_info/?username='+u,{credentials:'include',headers:{'X-IG-App-ID':'936619743392459','X-Requested-With':'XMLHttpRequest','Referer':'https://www.instagram.com/'}});const j=await r.json();return j?.data?.user?.id||null;}catch(e){return null;}}async function unfollowUser(id){const csrf=getCookie('csrftoken');if(!csrf){console.error('csrftoken yok');return false;}try{const r=await fetch(unfollowUserUrlGenerator(id),{method:'POST',headers:{'content-type':'application/x-www-form-urlencoded','x-csrftoken':csrf},mode:'cors',credentials:'include'});return r.ok;}catch(e){return false;}}const U=${JSON.stringify(usernames)};const C={delayBetween:3000,startAfter:${startAfterVal}};let i=C.startAfter?U.indexOf(C.startAfter)+1:0;if(i<=0)i=0;let ok=0,fail=0;window._stopUnfollow=false;(async function(){if(!getCookie('csrftoken')){console.error('instagram.com üzerinde giriş yap');return;}console.log('Başlıyor... Durdurmak için: stopInstagramUnfollow()');for(;i<U.length;i++){if(window._stopUnfollow){console.log('Durduruldu. '+ok+' iptal, '+fail+' hata');return;}const u=U[i];console.log('['+(i+1)+'/'+U.length+'] @'+u);const id=await getUserId(u);if(!id){console.log('  user_id alınamadı');fail++;await sleep(C.delayBetween);continue;}const r=await unfollowUser(id);if(r){console.log('  ✓ İptal');ok++;}else{console.log('  ✗ Hata');fail++;}await sleep(C.delayBetween);}console.log('Bitti: '+ok+' iptal, '+fail+' hata');})();})();`;
+      navigator.clipboard.writeText(script).then(() => {
+        document.getElementById('success').style.display = 'block';
+        document.getElementById('error').style.display = 'none';
+      });
+    }
+  </script>
+</body>
+</html>
